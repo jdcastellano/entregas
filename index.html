@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entregas Madrid</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entregas">
+<meta name="theme-color" content="#10223a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de calle, directa, cero adornos.
+   IDEA: la libreta del comercial puerta a puerta: portales, plantas y timbres.
+   PICTURE: el portero automático: cada piso es un botón grande que cambia de color.
+   COLOUR and TYPE: blanco y tinta azul noche; los estados ponen el color (rojo, amarillo, verde, gris). Figtree.
+   LAYOUT: una columna, pulgar abajo; hoja inferior para cada vivienda. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0e1116);--card:light-dark(#fff,#181c24);--ink:light-dark(#10223a,#e8ecf2);--mut:light-dark(#5b6878,#9aa6b5);--line:light-dark(#dde2e8,#2a313c);--acc:light-dark(#0a5cff,#5b93ff);
+--vs:#e0261f;--mpa:#ffc400;--vc:#14a04f;--ni:#8a929c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(4vw,14px);display:flex;gap:10px;align-items:center}
+header h1{font-size:20px;margin:0;flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{max-width:820px;margin:0 auto;padding:14px max(4vw,12px) 90px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;background:var(--card);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hb{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;border-radius:20px;padding:0 14px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.pc{display:block;width:100%;text-align:left;padding:14px;min-height:0}
+.pc h3{margin:0 0 2px;font-size:19px}
+.pc .meta{color:var(--mut);font-size:14px;font-weight:400}
+.when{display:inline-block;margin-top:8px;font-size:14px;padding:3px 10px;border-radius:20px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.when.done{background:color-mix(in srgb,var(--vc) 16%,transparent);color:var(--vc)}
+.when.late{background:color-mix(in srgb,var(--vs) 14%,transparent);color:var(--vs)}
+.tally{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tg{font-size:13px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);white-space:nowrap}
+.blk h2{font-size:18px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fl{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:start;padding:5px 0;border-top:1px dashed var(--line)}
+.fl b{font-size:14px;color:var(--mut);padding-top:12px;text-align:right}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}
+.u{min-height:58px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;border-radius:10px;border:2px solid var(--line);background:var(--card)}
+.u .d{font-size:18px;font-weight:800}
+.u .s{font-size:12px;font-weight:800;letter-spacing:.02em}
+.u .n{font-size:11px;font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u.has-s{border-color:var(--ink)}
+.st-VS{background:var(--vs)!important;color:#fff!important;border-color:var(--vs)!important}
+.st-MPA{background:var(--mpa)!important;color:#1a1400!important;border-color:var(--mpa)!important}
+.st-VC{background:var(--vc)!important;color:#fff!important;border-color:var(--vc)!important}
+.st-NI{background:var(--ni)!important;color:#fff!important;border-color:var(--ni)!important}
+.u.dim{opacity:.22}
+.u.txt::after{content:"";position:absolute}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;margin-top:2px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.pane{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.pane h2{margin:0 0 10px;font-size:22px}
+.sts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sb{min-height:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:6px 14px}
+.sb strong{font-size:22px;line-height:1}
+.sb span{font-size:13px;font-weight:400}
+.sb[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+.sb.none[aria-pressed=true]{outline-color:var(--ink)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;min-height:56px;border-radius:28px;padding:0 22px;box-shadow:0 6px 20px rgb(0 0 0/.25)}
+.big{font-size:17px;min-height:52px}
+.tog{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;width:100%;justify-content:flex-start}
+.tog[aria-pressed=true]{background:var(--vc);color:#fff;border-color:var(--vc)}
+.empty{text-align:center;color:var(--mut);padding:36px 10px}
+.note{font-size:14px;color:var(--mut)}
+.warn{background:color-mix(in srgb,var(--mpa) 25%,var(--card));border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+.danger{color:var(--vs)}
+.src{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--acc);margin-left:4px}
+details.guide summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details.guide li{margin:6px 0}
+a{color:var(--acc)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(prefers-reduced-motion:no-preference){.pane{animation:up .18s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.5}}}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 20px 24px;overflow:auto}
+#gate .box{width:100%;max-width:380px}
+#gate .mark{display:block;width:64px;height:64px;border-radius:15px;margin-bottom:14px}
+#gate h1{font-size:30px;margin:0 0 6px}#gate p{color:var(--mut);font-size:15px;margin:0 0 12px}
+#gate form>button{width:100%;margin-top:18px;min-height:50px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-size:17px}
+#gate .err{color:var(--vs);font-weight:600;min-height:22px;margin-top:10px;font-size:14px}
+#gate details{font-size:14px;color:var(--mut);margin-top:8px}#gate ol{padding-left:20px;margin:6px 0}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin-top:12px}.chk input{width:22px;height:22px;flex:none}
+#upd{position:sticky;top:64px;z-index:4;background:var(--mpa);color:#1a1400;font-size:14px;padding:8px max(4vw,14px)}
+body.locked header,body.locked main,body.locked #fab,body.locked #upd{display:none!important}
+header{padding-top:max(10px,env(safe-area-inset-top))}
+</style>
+</head>
+<body class="locked">
+<div id="gate"><div class="box" id="gatebox"><p>Cargando…</p></div></div>
+<header><button class="hb" id="back" hidden aria-label="Volver">‹ Volver</button><h1 id="ttl">Entregas</h1><button class="hb" id="acc" aria-label="Mi cuenta">Cuenta</button></header>
+<div id="upd" hidden></div>
+<main id="app"><p class="empty">Cargando…</p></main>
+<button class="fab pri" id="fab">+ Nueva promoción</button>
+
+<div class="sheet" id="sh" hidden><div class="pane" id="pane" role="dialog" aria-modal="true"></div></div>
+
+<script type="text/plain" id="appjs">
+{
+const ST=[
+ {k:"NL",t:"No Luz"},{k:"NC",t:"No Contesta"},{k:"VC",t:"Visita Concertada"},{k:"VS",t:"Instalada Verisure"},
+ {k:"MPA",t:"Instalada Movistar Prosegur"},{k:"Otra",t:"Instalada otra alarma"},{k:"NI",t:"No interesa"}];
+const COLORED=new Set(["VS","MPA","VC","NI"]);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>String(s).normalize("NFD").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")||"x";
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
+const fmt=s=>{const d=pd(s);return d?d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}):"Sin fecha"};
+let db=null,promos=[],units={},cur=null,unsubU=null,filter="prox",q="",stFilter=null,loaded=false,fCp="",fTown="",usr=null,me=null,names={},asked=new Set();
+const ft=s=>{const d=new Date(s);return isNaN(d)?"":d.toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})};
+const nm=id=>id?(names[id]||"…"):"Alguien";
+async function need(ids){if(!usr)return;const q=[...new Set(ids)].filter(i=>i&&!asked.has(i));if(!q.length)return;q.forEach(i=>asked.add(i));try{const ps=await usr.profiles(q);q.forEach(i=>names[i]=(ps&&ps[i]&&ps[i].name)||"Usuario");}catch(e){q.forEach(i=>names[i]="Usuario")}if(!$("#sh").hidden&&typeof redrawSheet==="function")redrawSheet();render()}
+let redrawSheet=null;
+
+/* ---------- Data ---------- */
+const chains={};
+const write=(path,fn)=>{chains[path]=(chains[path]||Promise.resolve()).then(fn).catch(e=>toast("No se pudo guardar: "+(e&&e.code||"error")));return chains[path]};
+function toast(m){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#10223a;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:15px;max-width:90vw";document.body.append(t);setTimeout(()=>t.remove(),2600)}
+
+/* ---------- Routing ---------- */
+function route(){const h=location.hash.slice(1);
+ if(h.startsWith("p-")){const id=h.slice(2);if(!cur||cur.id!==id)openPromo(id);else render()}
+ else{cur=null;if(unsubU){unsubU();unsubU=null}units={};stFilter=null;render()}}
+window.addEventListener("hashchange",route);
+$("#back").onclick=()=>{location.hash=""};
+
+function openPromo(id){
+ if(unsubU)unsubU();units={};stFilter=null;cur={id};render();
+ if(!db)return;
+ unsubU=db.collection("promos/"+id+"/units").onSnapshot(s=>{units={};s.docs.forEach(d=>units[d.id]=d.data());render()},e=>toast("Error cargando viviendas"));
+}
+const promo=()=>cur&&promos.find(p=>p.id===cur.id);
+
+/* ---------- Helpers ---------- */
+const ukey=(b,f,d)=>slug(b)+"__"+slug(f)+"__"+slug(d);
+function allUnits(p){const out=[];(p.blocks||[]).forEach(b=>(b.floors||[]).forEach(f=>(f.doors||[]).forEach(d=>out.push({b:b.name,f:f.name,d,k:ukey(b.name,f.name,d)}))));return out}
+function whenTag(p){
+ if(p.delivered)return`<span class="when done">Entregada${p.date?" · "+esc(fmt(p.date)):""}</span>`;
+ const d=pd(p.date);if(!d)return`<span class="when">${p.dateNote?"Entrega estimada "+esc(p.dateNote):"Sin fecha estimada"}</span>`;
+ const days=Math.round((d-today())/864e5);
+ if(days<0)return`<span class="when late">Estimada ${esc(fmt(p.date))} · ¿ya entregada?</span>`;
+ const txt=days<45?`en ${days} días`:`en ${Math.round(days/30.4)} meses`;
+ return`<span class="when">Entrega estimada ${esc(p.dateNote||fmt(p.date))} · ${txt}</span>`;
+}
+
+/* ---------- Render ---------- */
+function render(){
+ const p=promo();
+ $("#back").hidden=!cur;$("#fab").hidden=!!cur;
+ $("#ttl").textContent=cur?(p?p.name:"Promoción"):"Entregas";
+ document.title=cur&&p?p.name:"Entregas Madrid";
+ if(!db&&loaded){$("#app").innerHTML=`<p class="empty">No se puede acceder a los datos ahora mismo. Vuelve a entrar o revisa la conexión.</p>`;return}
+ cur?renderPromo(p):renderList();
+}
+
+function renderList(){
+ const t=today();
+ const cps=[...new Set(promos.map(p=>(p.cp||"").trim()).filter(Boolean))].sort();
+ const zone=p=>(p.barrio||p.town||"").trim();
+ const towns=[...new Set(promos.map(zone).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+ if(fCp&&!cps.includes(fCp))fCp="";if(fTown&&!towns.includes(fTown))fTown="";
+ let list=promos.filter(p=>(!q||(p.name+" "+(p.town||"")+" "+(p.dev||"")+" "+(p.addr||"")+" "+(p.cp||"")+" "+(p.barrio||"")).toLowerCase().includes(q))&&(!fCp||(p.cp||"").trim()===fCp)&&(!fTown||zone(p)===fTown));
+ const cnt={prox:list.filter(p=>!p.delivered).length,ent:list.filter(p=>p.delivered).length,all:list.length};
+ if(filter==="prox")list=list.filter(p=>!p.delivered);if(filter==="ent")list=list.filter(p=>p.delivered);
+ list.sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999")*(filter==="ent"?-1:1));
+ $("#app").innerHTML=`
+ <input id="q" type="search" placeholder="Buscar nombre, calle, CP, promotora…" value="${esc(q)}" aria-label="Buscar">
+ <div class="g2" style="margin-top:8px">
+  <select id="fcp" aria-label="Filtrar por código postal"><option value="">Todos los CP</option>${cps.map(c=>`<option ${c===fCp?"selected":""}>${esc(c)}</option>`).join("")}</select>
+  <select id="ftw" aria-label="Filtrar por barrio"><option value="">Todos los barrios</option>${towns.map(c=>`<option ${c===fTown?"selected":""}>${esc(c)}</option>`).join("")}</select>
+ </div>
+ <div class="chips" style="margin-top:8px">
+  ${[["prox","Por entregar"],["ent","Entregadas"],["all","Todas"]].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${l} (${cnt[k]})</button>`).join("")}
+ </div>
+ ${!loaded?`<p class="empty">Cargando…</p>`:list.length?list.map(p=>{const s=p.stats||{};return`
+  <button class="card pc" data-open="${esc(p.id)}">
+   <h3>${esc(p.name)}</h3>
+   <div class="meta">${esc([p.addr,p.cp,p.barrio,p.town].filter(Boolean).join(" · "))}${p.dev?"<br>"+esc(p.dev):""}</div>
+   ${whenTag(p)}${p.origin==="claude"?`<span class="src">Investigada</span>`:""}
+   <div class="tally"><span class="tg">${s.total||0} ${p.kind==="chalet"?"chalets":"viviendas"}</span>${ST.filter(x=>s[x.k]).map(x=>`<span class="tg ${COLORED.has(x.k)?"st-"+x.k:""}">${x.k} ${s[x.k]}</span>`).join("")}</div>
+  </button>`}).join(""):`<div class="empty">${promos.length?"Nada con ese filtro.":"Aún no hay promociones.<br>Pulsa <b>+ Nueva promoción</b> para añadir la primera."}</div>`}
+ ${guide()}`;
+ const qi=$("#q");qi.oninput=()=>{q=qi.value.toLowerCase().trim();renderList();const n=$("#q");n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderList()});
+ $("#fcp").onchange=e=>{fCp=e.target.value;renderList()};$("#ftw").onchange=e=>{fTown=e.target.value;renderList()};
+ document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{location.hash="p-"+b.dataset.open});
+}
+
+function guide(){return`<details class="card guide"><summary>Cómo encontrar entregas en la Comunidad de Madrid</summary>
+<ol>
+<li><b>Portales de obra nueva</b>: filtra "obra nueva" en <a href="https://www.idealista.com/obra-nueva/" target="_blank" rel="noopener">idealista</a>, <a href="https://www.fotocasa.es/es/comprar/viviendas/obra-nueva/madrid-provincia/todas-las-zonas/l" target="_blank" rel="noopener">fotocasa</a> y <a href="https://www.pisos.com/obra_nueva/" target="_blank" rel="noopener">pisos.com</a>. Las fichas suelen indicar "entrega prevista" (trimestre y año).</li>
+<li><b>Webs de promotoras</b>: secciones "en construcción / próxima entrega" de Aedas, Neinor, Vía Célere, Habitat, Metrovacesa, Pryconsa, Amenabar, Culmia, Kronos…</li>
+<li><b>Vivienda pública y protegida</b>: <a href="https://www.comunidad.madrid/plan-vive" target="_blank" rel="noopener">Plan Vive</a> y notas de prensa de la Comunidad (anuncian cada entrega de llaves), EMVS en Madrid capital y las empresas municipales de cada ayuntamiento.</li>
+<li><b>Licencias de primera ocupación</b>: el paso justo antes de la entrega. Mira las actas de Junta de Gobierno de cada ayuntamiento y el BOCM.</li>
+<li><b>Cooperativas</b> (Gestilar, Pryconsa coop., Grupo Ibosa…): publican fases y fechas a sus socios y en redes.</li>
+<li><b>Catastro</b>: cuando el edificio ya tiene división horizontal, la <a href="https://www1.sedecatastro.gob.es/" target="_blank" rel="noopener">Sede del Catastro</a> lista cada vivienda con escalera, planta y puerta. Es la forma más rápida de copiar la estructura real.</li>
+<li><b>En la calle</b>: grúas que se retiran, cartel de obra con fecha, buzones y porteros instalados, fachada terminada. Alertas de Google con "entrega de llaves" + municipio.</li>
+</ol></details>`}
+
+function renderPromo(p){
+ if(p&&p.upBy)need([p.upBy]);
+ if(!p){$("#app").innerHTML=loaded?`<p class="empty">Esta promoción no existe. <a href="#">Volver</a></p>`:`<p class="empty">Cargando…</p>`;return}
+ const all=allUnits(p),cnt={};all.forEach(u=>{const s=units[u.k]?.s;if(s)cnt[s]=(cnt[s]||0)+1});
+ const blocks=p.blocks||[];
+ $("#app").innerHTML=`
+ <div class="card">
+  <div class="meta note">${esc([p.addr,p.cp,p.barrio,p.town,p.dev].filter(Boolean).join(" · "))}</div>
+  ${whenTag(p)}
+  <div class="g2" style="margin-top:10px">
+   <div><label for="dt">Fecha estimada</label><input id="dt" type="date" value="${esc(p.date||"")}"></div>
+   <div><label>&nbsp;</label><button class="tog" id="dv" aria-pressed="${!!p.delivered}">${p.delivered?"✓ Entregada":"Marcar entregada"}</button></div>
+  </div>
+  ${p.upAt?`<p class="note" style="margin:8px 0 0">Último cambio: ${esc(p.upBy?nm(p.upBy):"Claude")} · ${esc(ft(p.upAt))}</p>`:""}
+  ${p.notes?`<p class="note" style="white-space:pre-wrap">${esc(p.notes)}</p>`:""}
+  ${p.link&&/^https:\/\//.test(p.link)?`<p class="note"><a href="${esc(p.link)}" target="_blank" rel="noopener">Abrir enlace de la promoción</a></p>`:""}
+  ${(p.sources||[]).filter(x=>x&&/^https:\/\//.test(x.url)).map(x=>`<p class="note" style="margin:4px 0">Fuente: <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name||x.url.replace(/^https:\/\/(www\.)?/,"").split("/")[0])}</a>${x.checked?" · revisada "+esc(fmt(x.checked)):""}</p>`).join("")}
+  ${p.units?`<p class="note">Viviendas según la fuente: ${esc(p.units)}${p.unitsType?" "+esc(p.unitsType):""}</p>`:""}
+  <div class="row" style="margin-top:8px"><button id="ed">Editar datos</button><button id="gen">${blocks.length?"Añadir / rehacer viviendas":"Crear viviendas"}</button></div>
+ </div>
+ ${all.length?`<div class="chips">
+  <button class="chip" data-sf="" aria-pressed="${!stFilter}">Todas ${all.length}</button>
+  <button class="chip" data-sf="_none" aria-pressed="${stFilter==="_none"}">Pendientes ${all.length-Object.values(cnt).reduce((a,b)=>a+b,0)}</button>
+  ${ST.map(x=>`<button class="chip ${COLORED.has(x.k)?"st-"+x.k:""}" data-sf="${x.k}" aria-pressed="${stFilter===x.k}">${x.k} ${cnt[x.k]||0}</button>`).join("")}
+ </div>`:""}
+ ${blocks.length?blocks.map((b,bi)=>`<section class="card blk"><h2><span>${esc(b.name)}</span><span class="row" style="gap:6px"><button class="chip" data-edb="${bi}">Editar</button><button class="chip" data-delb="${bi}" aria-label="Borrar ${esc(b.name)}">Borrar</button></span></h2>
+   ${[...(b.floors||[])].reverse().map(f=>`<div class="fl"><b>${esc(f.name)}</b><div class="doors">${(f.doors||[]).map(d=>{
+     const k=ukey(b.name,f.name,d),u=units[k]||{},s=u.s||"";
+     const dim=stFilter&&(stFilter==="_none"?!!s:s!==stFilter);
+     return`<button class="u ${s?"has-s":""} ${COLORED.has(s)?"st-"+s:""} ${dim?"dim":""}" data-u="${esc(k)}" data-b="${esc(b.name)}" data-fl="${esc(f.name)}" data-d="${esc(d)}"><span class="d">${esc(d)}</span>${s?`<span class="s">${esc(s)}</span>`:""}${u.t?`<span class="n">${esc(u.t.split("\n")[0])}</span>`:""}</button>`}).join("")}</div></div>`).join("")}
+  </section>`).join(""):`<div class="empty">Esta promoción aún no tiene viviendas.<br><br><button class="pri big" id="gen2">Crear viviendas</button></div>`}`;
+ $("#dt").onchange=e=>savePromo(p.id,{date:e.target.value,dateNote:""});
+ $("#dv").onclick=()=>savePromo(p.id,{delivered:!p.delivered});
+ $("#ed").onclick=()=>promoForm(p);
+ $("#gen").onclick=()=>genForm(p);const g2=$("#gen2");if(g2)g2.onclick=()=>genForm(p);
+ document.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{stFilter=b.dataset.sf||null;render()});
+ document.querySelectorAll("[data-delb]").forEach(b=>b.onclick=()=>confirmBox(`¿Borrar ${p.blocks[b.dataset.delb].name}? Los estados guardados no se pierden si lo vuelves a crear con el mismo nombre.`,()=>{const bl=[...p.blocks];bl.splice(+b.dataset.delb,1);savePromo(p.id,{blocks:bl})}));
+ document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>unitSheet(p,b.dataset.u));
+ document.querySelectorAll("[data-edb]").forEach(b=>b.onclick=()=>editBlock(p,+b.dataset.edb));
+}
+
+/* ---------- Saving ---------- */
+function stats(p,blocks){const all=allUnits({blocks:blocks||p.blocks}),s={total:all.length};all.forEach(u=>{const v=units[u.k]?.s;if(v)s[v]=(s[v]||0)+1});return s}
+function savePromo(id,patch){
+ const p=promos.find(x=>x.id===id);if(!p)return;
+ if(!patch.statsOnly){patch.upBy=me||"";patch.upAt=new Date().toISOString()}
+ if(patch.blocks||patch.statsOnly){patch.stats=stats(p,patch.blocks);delete patch.statsOnly}
+ Object.assign(p,patch);render();
+ const data={...p};delete data.id;
+ return write("promos/"+id,()=>db.doc("promos/"+id).set(data));
+}
+
+/* ---------- Sheets ---------- */
+function openSheet(html){$("#pane").innerHTML=html;$("#sh").hidden=false;document.body.style.overflow="hidden"}
+function closeSheet(){redrawSheet=null;$("#sh").hidden=true;document.body.style.overflow="";if(sheetClose){const f=sheetClose;sheetClose=null;f()}}
+let sheetClose=null;
+$("#sh").onclick=e=>{if(e.target.id==="sh")closeSheet()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sh").hidden)closeSheet()});
+
+function confirmBox(msg,ok){openSheet(`<h2>¿Seguro?</h2><p>${esc(msg)}</p><div class="g2"><button class="big" id="cn">Cancelar</button><button class="big pri" style="background:var(--vs);border-color:var(--vs)" id="ok">Borrar</button></div>`);
+ $("#cn").onclick=closeSheet;$("#ok").onclick=()=>{closeSheet();ok()}}
+
+function unitSheet(p,k){
+ const all=allUnits(p),i=all.findIndex(u=>u.k===k),u=all[i];if(!u)return;
+ const cu=units[k]||{};let s=cu.s||"",t=cu.t||"";
+ const hist=()=>[...((units[k]||{}).hist||[])].reverse().slice(0,10);
+ const draw=()=>{
+  openSheet(`<h2>${esc(u.b)} · ${esc(u.f)} ${esc(u.d)}</h2>
+  <div class="sts">${ST.map(x=>`<button class="sb ${COLORED.has(x.k)?"st-"+x.k:""}" data-s="${x.k}" aria-pressed="${s===x.k}"><strong>${x.k}</strong><span>${x.t}</span></button>`).join("")}
+  <button class="sb none" data-s="" aria-pressed="${!s}"><strong>—</strong><span>Sin estado</span></button></div>
+  <label for="tx">Cliente y móvil</label><textarea id="tx" rows="3" placeholder="Ej.: María López 600 123 456">${esc(t)}</textarea>
+  <div class="g2" style="margin-top:12px"><button class="big" id="nx" ${i>=all.length-1?"disabled":""}>Siguiente ›</button><button class="big pri" id="dn">Listo</button></div>
+  ${hist().length?`<h3 style="font-size:15px;margin:16px 0 4px">Historial</h3><ul class="note" style="margin:0;padding-left:18px">${hist().map(e=>`<li>${esc(ft(e.at))} · <b>${esc(nm(e.by))}</b>: ${[e.s?"estado "+esc(e.s):"",e.t?"datos del cliente":""].filter(Boolean).join(" y ")}</li>`).join("")}</ul>`:""}`);
+  need(hist().map(e=>e.by));redrawSheet=()=>{t=$("#tx")?$("#tx").value:t;draw()};
+  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{t=$("#tx").value;s=b.dataset.s;save();draw()});
+  $("#tx").oninput=e=>t=e.target.value;
+  $("#dn").onclick=closeSheet;
+  $("#nx").onclick=()=>{sheetClose=null;save();closeSheet();unitSheet(p,all[i+1].k)};
+ };
+ const save=()=>{
+  const prev=units[k]||{};if((prev.s||"")===s&&(prev.t||"")===t)return;
+  const path="promos/"+p.id+"/units/"+k;
+  const at=new Date().toISOString(),ev={at,by:me||""};
+  if((prev.s||"")!==s)ev.s=s||"—";if((prev.t||"")!==t)ev.t=1;
+  units[k]={s,t,b:u.b,f:u.f,d:u.d,at,by:me||"",hist:[...(prev.hist||[]).slice(-29),ev]};
+  const data=units[k];
+  write(path,()=>db.doc(path).set(data));
+  if((prev.s||"")!==s)savePromo(p.id,{statsOnly:true});else render();
+ };
+ sheetClose=()=>{t=$("#tx")?$("#tx").value:t;save()};
+ draw();
+}
+
+function editBlock(p,bi){
+ const ob=p.blocks[bi];if(!ob)return;
+ let bname=ob.name;
+ let rows=[...(ob.floors||[])].reverse().map(f=>({of:f.name,od:[...(f.doors||[])],name:f.name,doors:(f.doors||[]).join(" ")}));
+ const draw=()=>{
+  openSheet(`<h2>Editar ${esc(ob.name)}</h2>
+  <label for="eb">Nombre</label><input id="eb" value="${esc(bname)}">
+  <p class="note">Escribe las puertas separadas por espacios (A B C D). Si cambias una letra, el estado y el cliente de esa puerta se mantienen.</p>
+  <button type="button" id="addt" style="width:100%;margin-bottom:6px">+ Añadir planta arriba</button>
+  ${rows.map((r,i)=>`<div class="row" style="flex-wrap:nowrap;margin:6px 0">
+   <input data-rn="${i}" value="${esc(r.name)}" aria-label="Planta" style="flex:0 0 84px">
+   <input data-rd="${i}" value="${esc(r.doors)}" aria-label="Puertas de la planta ${esc(r.name)}" style="flex:1">
+   <button type="button" data-rx="${i}" aria-label="Borrar planta ${esc(r.name)}" class="danger" style="flex:none;padding:0 12px">✕</button></div>`).join("")}
+  <button type="button" id="addb" style="width:100%;margin-top:6px">+ Añadir planta abajo</button>
+  <div class="g2" style="margin-top:14px"><button class="big" id="cx">Cancelar</button><button class="big pri" id="ok">Guardar</button></div>`);
+  $("#eb").oninput=e=>bname=e.target.value;
+  document.querySelectorAll("[data-rn]").forEach(x=>x.oninput=()=>rows[+x.dataset.rn].name=x.value);
+  document.querySelectorAll("[data-rd]").forEach(x=>x.oninput=()=>rows[+x.dataset.rd].doors=x.value);
+  document.querySelectorAll("[data-rx]").forEach(x=>x.onclick=()=>{rows.splice(+x.dataset.rx,1);draw()});
+  $("#addt").onclick=()=>{rows.unshift({name:"",doors:rows[0]?rows[0].doors:"A B"});draw()};
+  $("#addb").onclick=()=>{rows.push({name:"",doors:rows.length?rows[rows.length-1].doors:"A B"});draw()};
+  $("#cx").onclick=closeSheet;
+  $("#ok").onclick=()=>{
+   const nb=bname.trim()||ob.name;
+   const fl=rows.map(r=>({...r,name:r.name.trim(),dl:[...new Set(r.doors.split(/[\s,;]+/).map(d=>d.trim()).filter(Boolean))]}));
+   const names=fl.map(r=>r.name);
+   if(names.some(n=>!n)){toast("Pon nombre a todas las plantas");return}
+   if(new Set(names).size!==names.length){toast("Hay dos plantas con el mismo nombre");return}
+   if(fl.some(r=>!r.dl.length)){toast("Cada planta necesita al menos una puerta");return}
+   if(p.blocks.some((b,j)=>j!==bi&&b.name===nb)){toast("Ya hay otro bloque con ese nombre");return}
+   // move saved states when labels change (same position)
+   const moves=[];
+   fl.forEach(r=>{if(r.of===undefined)return;r.od.forEach((d,i)=>{if(i>=r.dl.length)return;const o=ukey(ob.name,r.of,d),n=ukey(nb,r.name,r.dl[i]);if(o!==n&&units[o])moves.push([o,n,{...units[o],b:nb,f:r.name,d:r.dl[i]}])})});
+   moves.forEach(([o])=>delete units[o]);moves.forEach(([,n,data])=>units[n]=data);
+   const base="promos/"+p.id+"/units/";
+   moves.forEach(([o])=>write(base+o,()=>db.doc(base+o).delete()));
+   moves.forEach(([,n,data])=>write(base+n,()=>db.doc(base+n).set(data)));
+   const blocks=[...p.blocks];blocks[bi]={name:nb,floors:fl.reverse().map(r=>({name:r.name,doors:r.dl}))};
+   closeSheet();savePromo(p.id,{blocks});
+  };
+ };
+ draw();
+}
+
+function promoForm(p){
+ const n=!p;p=p||{kind:"piso"};
+ openSheet(`<h2>${n?"Nueva promoción":"Editar promoción"}</h2>
+ <form id="pf">
+ <label for="f1">Nombre *</label><input id="f1" required value="${esc(p.name||"")}" placeholder="Ej.: Residencial Las Tablas Norte">
+ <label for="f4">Dirección</label><input id="f4" value="${esc(p.addr||"")}" placeholder="Calle, número">
+ <div class="g2"><div><label for="f9">Código postal</label><input id="f9" inputmode="numeric" maxlength="5" value="${esc(p.cp||"")}" placeholder="28055"></div>
+ <div><label for="f2">Municipio</label><input id="f2" value="${esc(p.town||"")}"></div></div>
+ <div class="g2"><div><label for="f10">Barrio / zona</label><input id="f10" value="${esc(p.barrio||"")}" placeholder="Valdebebas"></div>
+ <div><label for="f3">Promotora</label><input id="f3" value="${esc(p.dev||"")}"></div></div>
+ <div class="g2"><div><label for="f5">Fecha estimada de entrega</label><input id="f5" type="date" value="${esc(p.date||"")}"></div>
+ <div><label for="f6">Tipo</label><select id="f6"><option value="piso">Pisos (edificio)</option><option value="chalet" ${p.kind==="chalet"?"selected":""}>Chalets</option></select></div></div>
+ <label for="f7">Enlace (web, anuncio…)</label><input id="f7" type="url" value="${esc(p.link||"")}" placeholder="https://">
+ <label for="f8">Notas</label><textarea id="f8" rows="2">${esc(p.notes||"")}</textarea>
+ <div class="g2" style="margin-top:14px">${n?`<button type="button" class="big" id="cx">Cancelar</button>`:`<button type="button" class="big danger" id="del">Borrar promoción</button>`}<button class="big pri">Guardar</button></div>
+ </form>`);
+ if(n)$("#cx").onclick=closeSheet;else $("#del").onclick=()=>confirmBox(`¿Borrar "${p.name}" con todas sus viviendas?`,async()=>{const id=p.id;location.hash="";promos=promos.filter(x=>x.id!==id);render();
+   const us=await db.collection("promos/"+id+"/units").get();for(const d of us.docs)await db.doc("promos/"+id+"/units/"+d.id).delete();await db.doc("promos/"+id).delete()});
+ $("#pf").onsubmit=e=>{e.preventDefault();
+  const v={name:$("#f1").value.trim(),town:$("#f2").value.trim(),dev:$("#f3").value.trim(),addr:$("#f4").value.trim(),cp:$("#f9").value.trim(),barrio:$("#f10").value.trim(),date:$("#f5").value,kind:$("#f6").value,link:$("#f7").value.trim(),notes:$("#f8").value.trim()};
+  if(!v.name)return;closeSheet();
+  if(n){const ref=db.collection("promos").doc();const data={...v,delivered:false,blocks:[],stats:{total:0},created:new Date().toISOString()};
+   promos.push({id:ref.id,...data});write("promos/"+ref.id,()=>ref.set(data));location.hash="p-"+ref.id;setTimeout(()=>genForm(promos.find(x=>x.id===ref.id)),50)}
+  else savePromo(p.id,v)};
+}
+
+function genForm(p){
+ const ch=p.kind==="chalet";
+ openSheet(`<h2>${ch?"Crear chalets":"Crear portales y pisos"}</h2>
+ <form id="gf">${ch?`
+  <div class="g2"><div><label for="g1">Nº de chalets</label><input id="g1" type="number" inputmode="numeric" min="1" value="20"></div>
+  <div><label for="g2">Empieza en el nº</label><input id="g2" type="number" inputmode="numeric" min="0" value="1"></div></div>
+  <label for="g3">Nombre del grupo</label><input id="g3" value="Chalets" placeholder="Ej.: Fase 1, Calle Olmo">`:`
+  <div class="g2"><div><label for="g1">Nº de portales</label><input id="g1" type="number" inputmode="numeric" min="1" value="1"></div>
+  <div><label for="g2">Primer portal nº</label><input id="g2" type="number" inputmode="numeric" min="0" value="1"></div></div>
+  <div class="g2"><div><label for="g4">Plantas (sin bajo)</label><input id="g4" type="number" inputmode="numeric" min="0" value="5"></div>
+  <div><label for="g5">Pisos por planta</label><input id="g5" type="number" inputmode="numeric" min="1" value="4"></div></div>
+  <div class="g2"><div><label for="g6">Pisos en el bajo</label><input id="g6" type="number" inputmode="numeric" min="0" value="2"></div>
+  <div><label for="g7">Pisos en ático</label><input id="g7" type="number" inputmode="numeric" min="0" value="0"></div></div>
+  <div class="g2"><div><label for="g8">Puertas</label><select id="g8"><option value="L">Letras (A, B, C…)</option><option value="N">Números (1, 2, 3…)</option></select></div>
+  <div><label for="g9">Nombre</label><select id="g9"><option>Portal</option><option>Escalera</option><option>Bloque</option></select></div></div>`}
+  <label for="gm">¿Qué hacer con lo que ya hay?</label><select id="gm"><option value="add">Añadir a lo existente</option><option value="rep" ${(p.blocks||[]).length?"":"selected"}>Reemplazar todo</option></select>
+  <p class="note">Los estados ya guardados se conservan si la vivienda se vuelve a crear con el mismo portal, planta y puerta.</p>
+  <div class="g2"><button type="button" class="big" id="cx">Cancelar</button><button class="big pri">Crear</button></div>
+ </form>`);
+ $("#cx").onclick=closeSheet;
+ $("#gf").onsubmit=e=>{e.preventDefault();
+  const num=id=>Math.max(0,Math.min(400,parseInt($(id).value,10)||0));
+  const nb=[];
+  if(ch){const n=num("#g1"),s=num("#g2"),name=$("#g3").value.trim()||"Chalets";
+   if(!n)return;nb.push({name,floors:[{name:"Nº",doors:Array.from({length:n},(_,i)=>String(s+i))}]})}
+  else{const n=num("#g1"),s=num("#g2"),pl=num("#g4"),pp=num("#g5"),bj=num("#g6"),at=num("#g7"),L=$("#g8").value==="L",lab=$("#g9").value;
+   const dn=c=>Array.from({length:c},(_,i)=>L?(i<26?String.fromCharCode(65+i):"A"+String.fromCharCode(65+i-26)):String(i+1));
+   if(!n||(!pl&&!bj&&!at))return;
+   for(let i=0;i<n;i++){const fl=[];if(bj)fl.push({name:"Bajo",doors:dn(bj)});for(let j=1;j<=pl;j++)fl.push({name:j+"º",doors:dn(pp)});if(at)fl.push({name:"Ático",doors:dn(at)});nb.push({name:lab+" "+(s+i),floors:fl})}}
+  const blocks=$("#gm").value==="rep"?nb:[...(p.blocks||[]),...nb];
+  if(allUnits({blocks}).length>3000){toast("Demasiadas viviendas (máx. 3000)");return}
+  closeSheet();savePromo(p.id,{blocks})};
+}
+$("#fab").onclick=()=>{if(!db){toast("Sin acceso a los datos");return}promoForm()};
+
+/* ---------- Start ---------- */
+(async()=>{
+ const tm=setTimeout(()=>{if(!loaded){loaded=true;render();toast("No se pueden cargar los datos todavía")}},10000);
+ try{db=await claude.use("db")}catch(e){db=null}
+ try{usr=await claude.use("user");me=usr?await usr.id():null}catch(e){usr=null}
+ if(!db){clearTimeout(tm);loaded=true;render();return}
+ db.collection("promos").onSnapshot(s=>{
+  promos=s.docs.map(d=>({id:d.id,...structuredClone(d.data())}));
+  if(!s.metadata.fromCache){loaded=true;clearTimeout(tm)}else if(s.size)loaded=true;
+  render()},e=>{clearTimeout(tm);loaded=true;render();toast("Error cargando promociones")});
+})();
+route();
+$("#acc").onclick=()=>window.enAccount&&window.enAccount();
+window.enApp={open:openSheet,close:closeSheet,toast};
+}
+</script>
+<script>
+{
+/* Entregas Madrid: inicio de sesión y guardado en GitHub.
+   - usuarios.json (repo público de la app): cada usuario guarda el permiso de GitHub cifrado con su contraseña.
+   - Datos en el repo privado entregas-datos: promos.json y units/<promo>.json. */
+const OWNER='jdcastellano',APPREPO='entregas',DATAREPO='entregas-datos';
+const API=r=>'https://api.github.com/repos/'+OWNER+'/'+r+'/contents/';
+const enc=new TextEncoder(),dec=new TextDecoder(),S=crypto.subtle,G=document.getElementById('gatebox');
+const b64=b=>{b=new Uint8Array(b);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(String(s).replace(/\s/g,'')),c=>c.charCodeAt(0));
+const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const v=id=>document.getElementById(id).value;
+const norm=u=>String(u||'').trim().toLowerCase();
+const ITER=600000,SESS='en-sesion',PEND='en-pend',COPY='en-copia:';
+let PAT=null,ME=null,USERS={},USHA=null;
+
+async function pwKey(user,pass,salt){const base=await S.importKey('raw',enc.encode(norm(user)+'\n'+pass),'PBKDF2',false,['deriveKey']);
+  return S.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(user,pass,pat){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await S.encrypt({name:'AES-GCM',iv},await pwKey(user,pass,salt),enc.encode(JSON.stringify({pat})));
+  return{salt:b64(salt),iv:b64(iv),ct:b64(ct)}}
+async function unseal(user,pass,e){const k=await pwKey(user,pass,ub64(e.salt));return JSON.parse(dec.decode(await S.decrypt({name:'AES-GCM',iv:ub64(e.iv)},k,ub64(e.ct)))).pat}
+
+const H=acc=>({'Authorization':'Bearer '+PAT,'Accept':acc||'application/vnd.github.object+json','X-GitHub-Api-Version':'2022-11-28'});
+async function ghRead(repo,path,tok){
+  const h=tok?{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github.object+json'}:H();
+  const r=await fetch(API(repo)+path+'?ref=main',{headers:h,cache:'no-store'});
+  if(r.status===404)return{sha:null,data:null,status:404};
+  if(!r.ok)throw Object.assign(new Error('GitHub '+r.status),{status:r.status});
+  const o=await r.json();let txt=o.content&&o.encoding==='base64'?dec.decode(ub64(o.content)):null;
+  if(txt===null){const rr=await fetch(API(repo)+path+'?ref=main',{headers:{...(tok?{'Authorization':'Bearer '+tok}:H()),'Accept':'application/vnd.github.raw+json'},cache:'no-store'});txt=await rr.text()}
+  return{sha:o.sha,data:JSON.parse(txt||'{}'),status:200}}
+async function ghWrite(repo,path,data,sha,msg){
+  const r=await fetch(API(repo)+path,{method:'PUT',headers:{...H('application/vnd.github+json'),'Content-Type':'application/json'},
+    body:JSON.stringify({message:msg,branch:'main',content:b64(enc.encode(JSON.stringify(data))),...(sha?{sha}:{})})});
+  if(r.ok){const o=await r.json();return{ok:true,sha:o.content&&o.content.sha}}
+  return{ok:false,status:r.status}}
+
+/* ---------- Usuarios ---------- */
+async function loadUsers(){
+  try{const r=await fetch('usuarios.json?t='+Date.now(),{cache:'no-store'});USERS=r.ok?await r.json():{}}catch(e){USERS={}}
+  if(!USERS||typeof USERS!=='object')USERS={}}
+async function saveUsers(mut,msg){ // lee la última versión del repo de la app, aplica el cambio y la guarda
+  for(let n=0;n<4;n++){const cur=await ghRead(APPREPO,'usuarios.json');const next=mut({...(cur.data||{})});
+    const w=await ghWrite(APPREPO,'usuarios.json',next,cur.sha,msg);if(w.ok){USERS=next;return true}
+    if(w.status===401||w.status===403||w.status===404)throw new Error('El permiso de GitHub no puede escribir en '+OWNER+'/'+APPREPO+'.');}
+  throw new Error('No se pudo guardar. Prueba otra vez.')}
+
+/* ---------- Datos (shim de claude.use("db")) ---------- */
+const FILES={},SUBS={},docSubs=[];
+const fileOf=col=>{const p=col.split('/');if(p.length===1&&p[0]==='promos')return'promos.json';if(p.length===3&&p[0]==='promos'&&p[2]==='units')return'units/'+p[1]+'.json';throw new TypeError('Colección no soportada: '+col)};
+const pend=()=>{try{return JSON.parse(localStorage.getItem(PEND))||{}}catch(e){return{}}};
+const setPend=P=>{try{localStorage.setItem(PEND,JSON.stringify(P))}catch(e){}};
+function view(file){const base={...((FILES[file]&&FILES[file].data)||{})};const P=pend()[file]||{};for(const k in P){if(P[k]===null)delete base[k];else base[k]=P[k]}return base}
+function snap(file){const d=view(file);const ids=Object.keys(d).sort();const docs=ids.map(id=>({id,exists:true,data:()=>d[id],metadata:{fromCache:!FILES[file]||!FILES[file].net,hasPendingWrites:false}}));
+  return{docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:!FILES[file]||!FILES[file].net,hasPendingWrites:false}}}
+function notify(file){(SUBS[file]||[]).forEach(s=>{try{s.next(snap(file))}catch(e){console.error(e)}})}
+async function refresh(file){
+  try{const r=await ghRead(DATAREPO,file);FILES[file]={sha:r.sha,data:r.data||{},net:true};try{localStorage.setItem(COPY+file,JSON.stringify(r.data||{}))}catch(e){}}
+  catch(e){if(!FILES[file]){let c=null;try{c=JSON.parse(localStorage.getItem(COPY+file))}catch(x){}FILES[file]={sha:null,data:c||{},net:false}}
+    if(e.status===401)status('El permiso de GitHub ha caducado o se ha retirado. Avisa al administrador.','error');else status('Sin conexión: trabajando con la copia del móvil.','error')}
+  notify(file)}
+let flushing=false;
+async function flush(){if(flushing||!PAT)return;const P0=pend();const files=Object.keys(P0);if(!files.length){status('');return}flushing=true;
+  try{for(const file of files){const ops=P0[file];let done=false;
+      for(let n=0;n<5&&!done;n++){const cur=await ghRead(DATAREPO,file);const next={...(cur.data||{})};
+        for(const k in ops){if(ops[k]===null)delete next[k];else next[k]=ops[k]}
+        const w=await ghWrite(DATAREPO,file,next,cur.sha,'Cambio de '+ME+' en '+file);
+        if(w.ok){FILES[file]={sha:w.sha,data:next,net:true};try{localStorage.setItem(COPY+file,JSON.stringify(next))}catch(e){}
+          const now=pend();const po=now[file]||{};for(const k in ops){if(JSON.stringify(po[k])===JSON.stringify(ops[k]))delete po[k]}
+          if(Object.keys(po).length)now[file]=po;else delete now[file];setPend(now);done=true;notify(file)}
+        else if(w.status!==409&&w.status!==422)throw Object.assign(new Error('GitHub '+w.status),{status:w.status})}
+      if(!done)throw new Error('conflicto')}
+    status('')}
+  catch(e){status(e.status===401||e.status===403?'GitHub no acepta el permiso. Avisa al administrador.':'Cambios guardados en el móvil; se subirán cuando haya conexión.','error')}
+  flushing=false;if(Object.keys(pend()).length)setTimeout(flush,4000)}
+function queue(file,key,data){const P=pend();P[file]=P[file]||{};P[file][key]=data;setPend(P);notify(file);setTimeout(flush,300)}
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function docRef(path){const p=path.split('/');const key=p.pop();const col=p.join('/');const file=fileOf(col);
+  return{id:key,path,
+    get:async()=>{if(!FILES[file])await refresh(file);const d=view(file)[key];return{id:key,exists:d!==undefined,data:()=>d,metadata:{fromCache:false}}},
+    set:async data=>queue(file,key,JSON.parse(JSON.stringify(data))),
+    update:async data=>{const d=view(file)[key];if(d===undefined)throw{code:'invalid_argument',message:'no existe'};queue(file,key,{...d,...JSON.parse(JSON.stringify(data))})},
+    delete:async()=>queue(file,key,null),
+    onSnapshot:(next)=>{const s={next:()=>{const d=view(file)[key];next({id:key,exists:d!==undefined,data:()=>d,metadata:{fromCache:false}})}};(SUBS[file]=SUBS[file]||[]).push(s);if(FILES[file])s.next();else refresh(file);return()=>{SUBS[file]=(SUBS[file]||[]).filter(x=>x!==s)}},
+    collection:sub=>colRef(path+'/'+sub)}}
+function colRef(col){const file=fileOf(col);
+  const q={path:col,
+    doc:id=>docRef(col+'/'+(id||rid())),
+    add:async data=>{const r=docRef(col+'/'+rid());await r.set(data);return r},
+    get:async()=>{if(!FILES[file])await refresh(file);return snap(file)},
+    onSnapshot:(next,err)=>{const s={next};(SUBS[file]=SUBS[file]||[]).push(s);if(FILES[file])setTimeout(()=>next(snap(file)),0);else refresh(file);return()=>{SUBS[file]=(SUBS[file]||[]).filter(x=>x!==s)}},
+    where:()=>q,orderBy:()=>q,limit:()=>q};
+  return q}
+const DB={doc:docRef,collection:colRef};
+const USER={id:async()=>ME,me:async()=>({id:ME,name:ME}),profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{id:i,name:(USERS[norm(i)]&&USERS[norm(i)].name)||i}])),
+  isOwner:async()=>!!(USERS[norm(ME)]&&USERS[norm(ME)].admin),canEdit:async()=>true,can:async()=>true};
+window.claude={use:async k=>k==='db'?DB:k==='user'?USER:null};
+
+/* refresco periódico para ver los cambios de los compañeros */
+let last=Date.now();
+function refreshAll(){last=Date.now();Object.keys(SUBS).forEach(f=>{if((SUBS[f]||[]).length)refresh(f)});flush()}
+setInterval(()=>{if(PAT&&document.visibilityState==='visible'&&!flushing&&Date.now()-last>40000)refreshAll()},10000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PAT&&Date.now()-last>15000)refreshAll()});
+addEventListener('online',()=>{if(PAT)flush()});
+function status(msg,st){const u=document.getElementById('upd');if(!u)return;u.textContent=msg||'';u.hidden=!msg;u.dataset.st=st||''}
+
+/* ---------- Pantallas de acceso ---------- */
+const CAB='<img class="mark" src="icon-192.png" alt=""><h1>Entregas Madrid</h1>';
+function gate(html){G.innerHTML=html}
+const TOKHELP=`<details><summary>Cómo crear el permiso de GitHub</summary><ol><li>En github.com: Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token.</li><li>Expiration: la más larga que te deje.</li><li>Repository access: Only select repositories › <b>${OWNER}/${DATAREPO}</b> y <b>${OWNER}/${APPREPO}</b>.</li><li>Permissions › Repository permissions › Contents: <b>Read and write</b>. Nada más.</li><li>Generate token, cópialo y pégalo aquí.</li></ol></details>`;
+function showSetup(msg){gate(CAB+`<p>Primera vez: crea el usuario administrador. Después podrás crear los usuarios de tu equipo desde la app.</p>
+<form id="f"><label for="u">Usuario</label><input id="u" autocomplete="username" required maxlength="40">
+<label for="p">Contraseña (mínimo 10 caracteres)</label><input id="p" type="password" autocomplete="new-password" minlength="10" required>
+<label for="p2">Repite la contraseña</label><input id="p2" type="password" autocomplete="new-password" required>
+<label for="t">Permiso de GitHub (token)</label><input id="t" autocomplete="off" required>${TOKHELP}
+<div class="err" id="e">${msg?escH(msg):''}</div><button>Crear administrador</button></form>`);
+  document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const u=v('u').trim(),p=v('p'),t=v('t').trim(),e=document.getElementById('e');
+    if(p!==v('p2'))return e.textContent='Las contraseñas no coinciden.';if(p.length<10)return e.textContent='La contraseña necesita al menos 10 caracteres.';
+    e.textContent='Comprobando el permiso…';
+    try{for(const repo of[DATAREPO,APPREPO]){const r=await fetch(API(repo),{headers:{'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json'},cache:'no-store'});
+        if(r.status===401)return e.textContent='GitHub no reconoce ese token. Cópialo de nuevo.';
+        if(!r.ok)return e.textContent='El token no da acceso a '+OWNER+'/'+repo+'. Revisa que lo hayas elegido y que tenga Contents: Read and write.'}
+      PAT=t;ME=u;e.textContent='Guardando…';const entry={name:u,admin:true,...await seal(u,p,t)};
+      await saveUsers(x=>({...x,[norm(u)]:entry}),'Alta de administrador '+u);begin(true)}
+    catch(x){PAT=null;e.textContent=x.message||'Sin conexión con GitHub.'}}}
+function showLogin(msg){gate(CAB+`<p>Entra con tu usuario y contraseña.</p><form id="f"><label for="u">Usuario</label><input id="u" autocomplete="username" required>
+<label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password" required>
+<label class="chk"><input type="checkbox" id="keep" checked> Mantener la sesión en este móvil</label>
+<div class="err" id="e">${msg?escH(msg):''}</div><button>Entrar</button></form>`);
+  document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const e=document.getElementById('e');e.textContent='Abriendo…';
+    await loadUsers();const entry=USERS[norm(v('u'))];if(!entry)return e.textContent='Usuario o contraseña incorrectos.';
+    try{PAT=await unseal(v('u'),v('p'),entry);ME=entry.name}catch(x){return e.textContent='Usuario o contraseña incorrectos.'}
+    begin(document.getElementById('keep').checked)}}
+function begin(keep){
+  try{const s=JSON.stringify({pat:PAT,me:ME,t:Date.now(),keep:!!keep});if(keep)localStorage.setItem(SESS,s);else{sessionStorage.setItem(SESS,s);localStorage.removeItem(SESS)}}catch(e){}
+  document.body.classList.remove('locked');const g=document.getElementById('gate');if(g)g.remove();
+  const sc=document.createElement('script');sc.textContent=document.getElementById('appjs').textContent;document.body.appendChild(sc);
+  setTimeout(flush,1500)}
+function logout(){try{localStorage.removeItem(SESS);sessionStorage.removeItem(SESS)}catch(e){}location.reload()}
+
+/* ---------- Menú de cuenta y gestión de usuarios ---------- */
+window.enAccount=async()=>{const A=window.enApp;if(!A)return;await loadUsers();const me=USERS[norm(ME)]||{};const admin=!!me.admin;
+  const list=Object.entries(USERS).sort((a,b)=>a[1].name.localeCompare(b[1].name,'es'));
+  A.open(`<h2>${escH(ME)}</h2><p class="note">${admin?'Administrador':'Comercial'}</p>
+  ${admin?`<h3 style="font-size:17px;margin:14px 0 6px">Usuarios</h3>
+   ${list.map(([k,u])=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><span>${escH(u.name)}${u.admin?' · admin':''}</span>${k!==norm(ME)?`<button class="chip danger" data-del="${escH(k)}">Quitar</button>`:''}</div>`).join('')}
+   <form id="nu" style="margin-top:8px"><div class="g2"><div><label for="nu1">Nuevo usuario</label><input id="nu1" required maxlength="40"></div>
+   <div><label for="nu2">Contraseña (mín. 10)</label><input id="nu2" required minlength="10" autocomplete="new-password"></div></div>
+   <label class="chk"><input type="checkbox" id="nu3"> Administrador (puede crear y quitar usuarios)</label>
+   <button class="big pri" style="width:100%;margin-top:8px">Crear usuario</button></form>
+   <p class="note">Apunta la contraseña y pásasela a tu comercial. Si alguien deja el equipo, quítalo y genera un permiso de GitHub nuevo (el antiguo lo conocía).</p>`:''}
+  <h3 style="font-size:17px;margin:14px 0 6px">Cambiar mi contraseña</h3>
+  <form id="cp"><div class="g2"><input id="cp1" type="password" placeholder="Nueva contraseña" minlength="10" required autocomplete="new-password"><button class="big">Cambiar</button></div></form>
+  <div class="g2" style="margin-top:16px"><button class="big" id="rf">Actualizar datos</button><button class="big danger" id="lo">Cerrar sesión</button></div>`);
+  const run=async(fn,ok)=>{try{await fn();A.toast(ok);window.enAccount()}catch(e){A.toast(e.message||'Error')}};
+  document.getElementById('lo').onclick=logout;
+  document.getElementById('rf').onclick=()=>{refreshAll();A.close();A.toast('Actualizando…')};
+  document.getElementById('cp').onsubmit=ev=>{ev.preventDefault();const p=v('cp1');if(p.length<10)return A.toast('Mínimo 10 caracteres');
+    run(async()=>{const e={...me,name:ME,...await seal(ME,p,PAT)};await saveUsers(x=>({...x,[norm(ME)]:e}),'Cambio de contraseña de '+ME)},'Contraseña cambiada')};
+  if(!admin)return;
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro?';return}
+    const k=b.dataset.del;run(()=>saveUsers(x=>{delete x[k];return x},'Baja de '+k),'Usuario quitado')});
+  document.getElementById('nu').onsubmit=ev=>{ev.preventDefault();const u=v('nu1').trim(),p=v('nu2');
+    if(!u)return;if(p.length<10)return A.toast('La contraseña necesita 10 caracteres');if(USERS[norm(u)])return A.toast('Ese usuario ya existe');
+    run(async()=>{const e={name:u,admin:document.getElementById('nu3').checked,...await seal(u,p,PAT)};await saveUsers(x=>({...x,[norm(u)]:e}),'Alta de '+u)},'Usuario creado: ya puede entrar')};
+};
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{let s=null;try{s=JSON.parse(localStorage.getItem(SESS)||sessionStorage.getItem(SESS))}catch(e){}
+  await loadUsers();
+  if(s&&s.pat&&s.me&&USERS[norm(s.me)]&&(s.keep?Date.now()-s.t<30*864e5:Date.now()-s.t<12*3600e3)){PAT=s.pat;ME=s.me;begin(s.keep);return}
+  if(s&&s.me&&!USERS[norm(s.me)]&&Object.keys(USERS).length){try{localStorage.removeItem(SESS)}catch(e){}}
+  Object.keys(USERS).length?showLogin():showSetup()})();
+}
+</script>
+</body>
+</html>
