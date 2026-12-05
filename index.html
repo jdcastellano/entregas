@@ -175,9 +175,10 @@ function renderList(){
  const towns=[...new Set(promos.map(zone).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
  if(fCp&&!cps.includes(fCp))fCp="";if(fTown&&!towns.includes(fTown))fTown="";
  let list=promos.filter(p=>(!q||(p.name+" "+(p.town||"")+" "+(p.dev||"")+" "+(p.addr||"")+" "+(p.cp||"")+" "+(p.barrio||"")).toLowerCase().includes(q))&&(!fCp||(p.cp||"").trim()===fCp)&&(!fTown||zone(p)===fTown));
- const cnt={prox:list.filter(p=>!p.delivered).length,ent:list.filter(p=>p.delivered).length,all:list.length};
- if(filter==="prox")list=list.filter(p=>!p.delivered);if(filter==="ent")list=list.filter(p=>p.delivered);
- list.sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999")*(filter==="ent"?-1:1));
+ const gest=p=>{const s=p.stats||{};return(s.total||0)>0||ST.some(x=>(s[x.k]||0)>0)};
+ const cnt={prox:list.filter(p=>!p.delivered).length,ent:list.filter(p=>p.delivered).length,gest:list.filter(gest).length,all:list.length};
+ if(filter==="prox")list=list.filter(p=>!p.delivered);if(filter==="ent")list=list.filter(p=>p.delivered);if(filter==="gest")list=list.filter(gest);
+ if(filter==="gest")list.sort((a,b)=>(b.upAt||"").localeCompare(a.upAt||""));else list.sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999")*(filter==="ent"?-1:1));
  $("#app").innerHTML=`
  <input id="q" type="search" placeholder="Buscar nombre, calle, CP, promotora…" value="${esc(q)}" aria-label="Buscar">
  <div class="g2" style="margin-top:8px">
@@ -185,7 +186,7 @@ function renderList(){
   <select id="ftw" aria-label="Filtrar por barrio"><option value="">Todos los barrios</option>${towns.map(c=>`<option ${c===fTown?"selected":""}>${esc(c)}</option>`).join("")}</select>
  </div>
  <div class="chips" style="margin-top:8px">
-  ${[["prox","Por entregar"],["ent","Entregadas"],["all","Todas"]].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${l} (${cnt[k]})</button>`).join("")}
+  ${[["prox","Por entregar"],["ent","Entregadas"],["gest","En gestión"],["all","Todas"]].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${l} (${cnt[k]})</button>`).join("")}
  </div>
  ${!loaded?`<p class="empty">Cargando…</p>`:list.length?list.map(p=>{const s=p.stats||{};return`
   <button class="card pc" data-open="${esc(p.id)}">
