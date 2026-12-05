@@ -98,11 +98,12 @@ a{color:var(--acc)}
 #upd{position:sticky;top:64px;z-index:4;background:var(--mpa);color:#1a1400;font-size:14px;padding:8px max(4vw,14px)}
 body.locked header,body.locked main,body.locked #fab,body.locked #upd{display:none!important}
 header{padding-top:max(10px,env(safe-area-inset-top))}
+.logo{width:32px;height:32px;border-radius:8px;flex:none;box-shadow:0 0 0 1px rgb(255 255 255/.15)}
 </style>
 </head>
 <body class="locked">
 <div id="gate"><div class="box" id="gatebox"><p>Cargando…</p></div></div>
-<header><button class="hb" id="back" hidden aria-label="Volver">‹ Volver</button><h1 id="ttl">Entregas</h1><button class="hb" id="acc" aria-label="Mi cuenta">Cuenta</button></header>
+<header><button class="hb" id="back" hidden aria-label="Volver">‹ Volver</button><img class="logo" src="icon-64.png" alt=""><h1 id="ttl">Entregas</h1><button class="hb" id="acc" aria-label="Mi cuenta">Cuenta</button></header>
 <div id="upd" hidden></div>
 <main id="app"><p class="empty">Cargando…</p></main>
 <button class="fab pri" id="fab">+ Nueva promoción</button>
