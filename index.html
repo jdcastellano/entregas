@@ -20,7 +20,7 @@
    COLOUR and TYPE: blanco y tinta azul noche; los estados ponen el color (rojo, amarillo, verde, gris). Figtree.
    LAYOUT: una columna, pulgar abajo; hoja inferior para cada vivienda. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0e1116);--card:light-dark(#fff,#181c24);--ink:light-dark(#10223a,#e8ecf2);--mut:light-dark(#5b6878,#9aa6b5);--line:light-dark(#dde2e8,#2a313c);--acc:light-dark(#0a5cff,#5b93ff);
---vs:#e0261f;--mpa:#ffc400;--vc:#14a04f;--ni:#8a929c}
+--vs:#e0261f;--mpa:#ffc400;--vc:#14a04f;--ni:#8a929c;--otra:#1f6fe5}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -31,6 +31,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;background:var(--card);border:1px solid var(--line)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.35;cursor:default}
+.nav3{padding:0 6px;white-space:nowrap}
 .hb{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
 input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
@@ -60,6 +62,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .st-MPA{background:var(--mpa)!important;color:#1a1400!important;border-color:var(--mpa)!important}
 .st-VC{background:var(--vc)!important;color:#fff!important;border-color:var(--vc)!important}
 .st-NI{background:var(--ni)!important;color:#fff!important;border-color:var(--ni)!important}
+.st-Otra{background:var(--otra)!important;color:#fff!important;border-color:var(--otra)!important}
+.st-NC{background:repeating-linear-gradient(135deg,var(--card) 0 5px,color-mix(in srgb,var(--ni) 45%,var(--card)) 5px 9px)!important;color:var(--ink)!important;border-color:var(--ni)!important}
 .u.dim{opacity:.22}
 .u.txt::after{content:"";position:absolute}
 .dot{width:6px;height:6px;border-radius:50%;background:currentColor;margin-top:2px}
@@ -115,7 +119,7 @@ header{padding-top:max(10px,env(safe-area-inset-top))}
 const ST=[
  {k:"NL",t:"No Luz"},{k:"NC",t:"No Contesta"},{k:"VC",t:"Visita Concertada"},{k:"VS",t:"Instalada Verisure"},
  {k:"MPA",t:"Instalada Movistar Prosegur"},{k:"Otra",t:"Instalada otra alarma"},{k:"NI",t:"No interesa"}];
-const COLORED=new Set(["VS","MPA","VC","NI"]);
+const COLORED=new Set(["VS","MPA","VC","NI","NC","Otra"]);
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug=s=>String(s).normalize("NFD").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")||"x";
@@ -259,7 +263,7 @@ function renderPromo(p){
 function stats(p,blocks){const all=allUnits({blocks:blocks||p.blocks}),s={total:all.length};all.forEach(u=>{const v=units[u.k]?.s;if(v)s[v]=(s[v]||0)+1});return s}
 function savePromo(id,patch){
  const p=promos.find(x=>x.id===id);if(!p)return;
- if(!patch.statsOnly){patch.upBy=me||"";patch.upAt=new Date().toISOString()}
+ patch.upBy=me||"";patch.upAt=new Date().toISOString();
  if(patch.blocks||patch.statsOnly){patch.stats=stats(p,patch.blocks);delete patch.statsOnly}
  Object.assign(p,patch);render();
  const data={...p};delete data.id;
@@ -285,13 +289,14 @@ function unitSheet(p,k){
   <div class="sts">${ST.map(x=>`<button class="sb ${COLORED.has(x.k)?"st-"+x.k:""}" data-s="${x.k}" aria-pressed="${s===x.k}"><strong>${x.k}</strong><span>${x.t}</span></button>`).join("")}
   <button class="sb none" data-s="" aria-pressed="${!s}"><strong>—</strong><span>Sin estado</span></button></div>
   <label for="tx">Cliente y móvil</label><textarea id="tx" rows="3" placeholder="Ej.: María López 600 123 456">${esc(t)}</textarea>
-  <div class="g2" style="margin-top:12px"><button class="big" id="nx" ${i>=all.length-1?"disabled":""}>Siguiente ›</button><button class="big pri" id="dn">Listo</button></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px"><button class="big nav3" id="pv" ${i<=0?"disabled":""}>‹ Anterior</button><button class="big nav3" id="nx" ${i>=all.length-1?"disabled":""}>Siguiente ›</button><button class="big pri" id="dn">Listo</button></div>
   ${hist().length?`<h3 style="font-size:15px;margin:16px 0 4px">Historial</h3><ul class="note" style="margin:0;padding-left:18px">${hist().map(e=>`<li>${esc(ft(e.at))} · <b>${esc(nm(e.by))}</b>: ${[e.s?"estado "+esc(e.s):"",e.t?"datos del cliente":""].filter(Boolean).join(" y ")}</li>`).join("")}</ul>`:""}`);
   need(hist().map(e=>e.by));redrawSheet=()=>{t=$("#tx")?$("#tx").value:t;draw()};
   document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{t=$("#tx").value;s=b.dataset.s;save();draw()});
   $("#tx").oninput=e=>t=e.target.value;
   $("#dn").onclick=closeSheet;
   $("#nx").onclick=()=>{sheetClose=null;save();closeSheet();unitSheet(p,all[i+1].k)};
+  $("#pv").onclick=()=>{sheetClose=null;save();closeSheet();unitSheet(p,all[i-1].k)};
  };
  const save=()=>{
   const prev=units[k]||{};if((prev.s||"")===s&&(prev.t||"")===t)return;
