@@ -40,6 +40,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:38px;border-radius:20px;padding:0 14px;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#srt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
 .pc{display:block;width:100%;text-align:left;padding:14px;min-height:0}
 .pc h3{margin:0 0 2px;font-size:19px}
@@ -127,7 +128,7 @@ const slug=s=>String(s).normalize("NFD").replace(/[^A-Za-z0-9]+/g,"-").replace(/
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const pd=s=>{if(!s)return null;const[y,m,d]=s.split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
 const fmt=s=>{const d=pd(s);return d?d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}):"Sin fecha"};
-let db=null,promos=[],units={},cur=null,unsubU=null,filter="gest",q="",stFilter=null,loaded=false,fCp="",fTown="",usr=null,me=null,names={},asked=new Set();
+let db=null,promos=[],units={},cur=null,unsubU=null,filter="gest",q="",stFilter=null,loaded=false,fCp="",fTown="",sortK="",sortD=-1,usr=null,me=null,names={},asked=new Set();
 const ft=s=>{const d=new Date(s);return isNaN(d)?"":d.toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})};
 const nm=id=>id?(names[id]||"…"):"Alguien";
 async function need(ids){if(!usr)return;const q=[...new Set(ids)].filter(i=>i&&!asked.has(i));if(!q.length)return;q.forEach(i=>asked.add(i));try{const ps=await usr.profiles(q);q.forEach(i=>names[i]=(ps&&ps[i]&&ps[i].name)||"Usuario");}catch(e){q.forEach(i=>names[i]="Usuario")}if(!$("#sh").hidden&&typeof redrawSheet==="function")redrawSheet();render()}
@@ -185,6 +186,8 @@ function renderList(){
  const cnt={prox:list.filter(p=>!p.delivered).length,ent:list.filter(p=>p.delivered).length,gest:list.filter(gest).length,all:list.length};
  if(filter==="prox")list=list.filter(p=>!p.delivered);if(filter==="ent")list=list.filter(p=>p.delivered);if(filter==="gest")list=list.filter(gest);
  if(filter==="gest")list.sort((a,b)=>(b.upAt||"").localeCompare(a.upAt||""));else list.sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999")*(filter==="ent"?-1:1));
+ if(sortK){const v=p=>{const s=p.stats||{};return sortK==="name"?null:sortK==="viv"?(s.total||+p.units||0):(s[sortK]||0)};
+  list.sort((a,b)=>sortK==="name"?sortD*String(a.name||"").localeCompare(String(b.name||""),"es",{sensitivity:"base"}):(sortD*(v(a)-v(b))||String(a.name).localeCompare(String(b.name),"es")))}
  $("#app").innerHTML=`
  <input id="q" type="search" placeholder="Buscar nombre, calle, CP, promotora…" value="${esc(q)}" aria-label="Buscar">
  <div class="g2" style="margin-top:8px">
@@ -192,6 +195,7 @@ function renderList(){
   <select id="ftw" aria-label="Filtrar por barrio"><option value="">Todos los barrios</option>${towns.map(c=>`<option ${c===fTown?"selected":""}>${esc(c)}</option>`).join("")}</select>
  </div>
  <div class="chips" style="margin-top:8px">
+  <button class="chip" id="srt" aria-label="Ordenar" aria-pressed="${!!sortK}">⇅${sortK?" "+esc(SORTS.find(x=>x[0]===sortK)[1].split(" ")[0])+(sortD>0?" ↑":" ↓"):""}</button>
   ${[["gest","En gestión"],["ent","Entregadas"],["prox","Por entregar"],["all","Todas"]].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${l} (${cnt[k]})</button>`).join("")}
  </div>
  ${!loaded?`<p class="empty">Cargando…</p>`:list.length?list.map(p=>{const s=p.stats||{};return`
@@ -204,10 +208,23 @@ function renderList(){
  ${guide()}`;
  const qi=$("#q");qi.oninput=()=>{q=qi.value.toLowerCase().trim();renderList();const n=$("#q");n.focus();n.setSelectionRange(n.value.length,n.value.length)};
  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderList()});
+ $("#srt").onclick=sortSheet;
  $("#fcp").onchange=e=>{fCp=e.target.value;renderList()};$("#ftw").onchange=e=>{fTown=e.target.value;renderList()};
  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{location.hash="p-"+b.dataset.open});
 }
 
+const SORTS=[["name","Nombre (A-Z)",1],["viv","Viviendas",-1],["NC","NC (No Contesta)",-1],["NL","NL (No Luz)",-1],["VC","VC (Visita Concertada)",-1]];
+function sortSheet(){
+ const draw=()=>{openSheet(`<h2>Ordenar</h2><p class="note">Toca otra vez la opción elegida para invertir el orden.</p>
+  <div style="display:grid;gap:8px">
+  <button class="big" data-sk="" style="text-align:left${!sortK?";outline:3px solid var(--acc)":""}">Por defecto (fecha de entrega)</button>
+  ${SORTS.map(([k,l])=>`<button class="big" data-sk="${k}" style="display:flex;justify-content:space-between;align-items:center${sortK===k?";outline:3px solid var(--acc)":""}"><span>${l}</span><span>${sortK===k?(sortD>0?(k==="name"?"A → Z ↑":"menos primero ↑"):(k==="name"?"Z → A ↓":"más primero ↓")):""}</span></button>`).join("")}
+  </div><button class="big pri" id="sd" style="width:100%;margin-top:12px">Listo</button>`);
+  document.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{const k=b.dataset.sk;if(k&&k===sortK)sortD=-sortD;else{sortK=k;sortD=k?SORTS.find(x=>x[0]===k)[2]:-1}
+   try{localStorage.setItem("en-sort",JSON.stringify([sortK,sortD]))}catch(e){}renderList();draw()});
+  $("#sd").onclick=closeSheet};
+ draw()}
+try{const o=JSON.parse(localStorage.getItem("en-sort")||"null");if(o){sortK=o[0]||"";sortD=o[1]||-1}}catch(e){}
 function guide(){return`<details class="card guide"><summary>Cómo encontrar entregas en la Comunidad de Madrid</summary>
 <ol>
 <li><b>Portales de obra nueva</b>: filtra "obra nueva" en <a href="https://www.idealista.com/obra-nueva/" target="_blank" rel="noopener">idealista</a>, <a href="https://www.fotocasa.es/es/comprar/viviendas/obra-nueva/madrid-provincia/todas-las-zonas/l" target="_blank" rel="noopener">fotocasa</a> y <a href="https://www.pisos.com/obra_nueva/" target="_blank" rel="noopener">pisos.com</a>. Las fichas suelen indicar "entrega prevista" (trimestre y año).</li>
