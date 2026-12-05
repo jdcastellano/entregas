@@ -154,7 +154,7 @@ const promo=()=>cur&&promos.find(p=>p.id===cur.id);
 
 /* ---------- Helpers ---------- */
 const ukey=(b,f,d)=>slug(b)+"__"+slug(f)+"__"+slug(d);
-function allUnits(p){const out=[];(p.blocks||[]).forEach(b=>(b.floors||[]).forEach(f=>(f.doors||[]).forEach(d=>out.push({b:b.name,f:f.name,d,k:ukey(b.name,f.name,d)}))));return out}
+function allUnits(p){const out=[];(p.blocks||[]).forEach(b=>[...(b.floors||[])].reverse().forEach(f=>(f.doors||[]).forEach(d=>out.push({b:b.name,f:f.name,d,k:ukey(b.name,f.name,d)}))));return out}
 function whenTag(p){
  if(p.delivered)return`<span class="when done">Entregada${p.date?" · "+esc(fmt(p.date)):""}</span>`;
  const d=pd(p.date);if(!d)return`<span class="when">${p.dateNote?"Entrega estimada "+esc(p.dateNote):"Sin fecha estimada"}</span>`;
