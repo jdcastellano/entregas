@@ -108,7 +108,7 @@ header{padding-top:max(10px,env(safe-area-inset-top))}
 </head>
 <body class="locked">
 <div id="gate"><div class="box" id="gatebox"><p>Cargando…</p></div></div>
-<header><button class="hb" id="back" hidden aria-label="Volver">‹ Volver</button><img class="logo" src="icon-64.png" alt=""><h1 id="ttl">Entregas</h1><button class="hb" id="acc" aria-label="Mi cuenta">Cuenta</button></header>
+<header><button class="hb" id="back" hidden aria-label="Volver">‹ Volver</button><img class="logo" src="icon-64.png" alt=""><h1 id="ttl">Entregas de Los Pitufos</h1><button class="hb" id="acc" aria-label="Mi cuenta">Cuenta</button></header>
 <div id="upd" hidden></div>
 <main id="app"><p class="empty">Cargando…</p></main>
 <button class="fab pri" id="fab">+ Nueva promoción</button>
@@ -168,7 +168,7 @@ function whenTag(p){
 function render(){
  const p=promo();
  $("#back").hidden=!cur;$("#fab").hidden=!!cur;
- $("#ttl").textContent=cur?(p?p.name:"Promoción"):"Entregas";
+ $("#ttl").textContent=cur?(p?p.name:"Promoción"):"Entregas de Los Pitufos";
  document.title=cur&&p?p.name:"Entregas Madrid";
  if(!db&&loaded){$("#app").innerHTML=`<p class="empty">No se puede acceder a los datos ahora mismo. Vuelve a entrar o revisa la conexión.</p>`;return}
  cur?renderPromo(p):renderList();
@@ -542,7 +542,7 @@ addEventListener('online',()=>{if(PAT)flush()});
 function status(msg,st){const u=document.getElementById('upd');if(!u)return;u.textContent=msg||'';u.hidden=!msg;u.dataset.st=st||''}
 
 /* ---------- Pantallas de acceso ---------- */
-const CAB='<img class="mark" src="icon-192.png" alt=""><h1>Entregas Madrid</h1>';
+const CAB='<img class="mark" src="icon-192.png" alt=""><h1>Entregas de Los Pitufos</h1>';
 function gate(html){G.innerHTML=html}
 const TOKHELP=`<details><summary>Cómo crear el permiso de GitHub</summary><ol><li>En github.com: Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token.</li><li>Expiration: la más larga que te deje.</li><li>Repository access: Only select repositories › <b>${OWNER}/${DATAREPO}</b> y <b>${OWNER}/${APPREPO}</b>.</li><li>Permissions › Repository permissions › Contents: <b>Read and write</b>. Nada más.</li><li>Generate token, cópialo y pégalo aquí.</li></ol></details>`;
 function showSetup(msg){gate(CAB+`<p>Primera vez: crea el usuario administrador. Después podrás crear los usuarios de tu equipo desde la app.</p>
