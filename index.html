@@ -475,17 +475,17 @@ async function seal(user,pass,pat){const salt=crypto.getRandomValues(new Uint8Ar
 async function unseal(user,pass,e){const k=await pwKey(user,pass,ub64(e.salt));return JSON.parse(dec.decode(await S.decrypt({name:'AES-GCM',iv:ub64(e.iv)},k,ub64(e.ct)))).pat}
 
 const H=acc=>({'Authorization':'Bearer '+PAT,'Accept':acc||'application/vnd.github.object+json','X-GitHub-Api-Version':'2022-11-28'});
-async function ghRead(repo,path,tok){
+async function ghRead(repo,path,tok,ref){ref=ref||'main';
   const h=tok?{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github.object+json'}:H();
-  const r=await fetch(API(repo)+path+'?ref=main',{headers:h,cache:'no-store'});
+  const r=await fetch(API(repo)+path+'?ref='+ref,{headers:h,cache:'no-store'});
   if(r.status===404)return{sha:null,data:null,status:404};
   if(!r.ok)throw Object.assign(new Error('GitHub '+r.status),{status:r.status});
   const o=await r.json();let txt=o.content&&o.encoding==='base64'?dec.decode(ub64(o.content)):null;
-  if(txt===null){const rr=await fetch(API(repo)+path+'?ref=main',{headers:{...(tok?{'Authorization':'Bearer '+tok}:H()),'Accept':'application/vnd.github.raw+json'},cache:'no-store'});txt=await rr.text()}
+  if(txt===null){const rr=await fetch(API(repo)+path+'?ref='+ref,{headers:{...(tok?{'Authorization':'Bearer '+tok}:H()),'Accept':'application/vnd.github.raw+json'},cache:'no-store'});txt=await rr.text()}
   return{sha:o.sha,data:JSON.parse(txt||'{}'),status:200}}
-async function ghWrite(repo,path,data,sha,msg){
+async function ghWrite(repo,path,data,sha,msg,branch){
   const r=await fetch(API(repo)+path,{method:'PUT',headers:{...H('application/vnd.github+json'),'Content-Type':'application/json'},
-    body:JSON.stringify({message:msg,branch:'main',content:b64(enc.encode(JSON.stringify(data))),...(sha?{sha}:{})})});
+    body:JSON.stringify({message:msg,branch:branch||'main',content:b64(enc.encode(JSON.stringify(data))),...(sha?{sha}:{})})});
   if(r.ok){const o=await r.json();return{ok:true,sha:o.content&&o.content.sha}}
   return{ok:false,status:r.status}}
 
@@ -556,6 +556,36 @@ function refreshAll(){last=Date.now();Object.keys(SUBS).forEach(f=>{if((SUBS[f]|
 setInterval(()=>{if(PAT&&document.visibilityState==='visible'&&!flushing&&Date.now()-last>40000)refreshAll()},10000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PAT&&Date.now()-last>15000)refreshAll()});
 addEventListener('online',()=>{if(PAT)flush()});
+
+/* ---------- Presencia: última conexión y "en línea" ----------
+   Cada usuario escribe solo su propio archivo presencia/<usuario>.json en la rama "presencia" de entregas-datos.
+   Rama aparte: no ensucia el historial de los datos ni choca con los guardados de main.
+   Latido al abrir/volver a la app y cada 4 min mientras está en pantalla. En línea = latido hace menos de 6 min. */
+const PBR='presencia',PBEAT=4*60e3,PONLINE=6*60e3;let pSha=null,pLast=0,pBusy=false;
+const pPath=u=>'presencia/'+encodeURIComponent(norm(u))+'.json';
+async function ensureBranch(){const h={...H('application/vnd.github+json'),'Content-Type':'application/json'},base='https://api.github.com/repos/'+OWNER+'/'+DATAREPO+'/git/';
+  const m=await fetch(base+'ref/heads/main',{headers:h,cache:'no-store'});if(!m.ok)return;const o=await m.json();
+  await fetch(base+'refs',{method:'POST',headers:h,body:JSON.stringify({ref:'refs/heads/'+PBR,sha:o.object.sha})})}
+async function beat(force){if(!PAT||!ME||pBusy||!navigator.onLine)return;if(!force&&Date.now()-pLast<60e3)return;pBusy=true;pLast=Date.now();
+  try{const data={name:ME,at:Date.now()};
+    for(let n=0;n<3;n++){if(pSha===null){try{const r=await ghRead(DATAREPO,pPath(ME),null,PBR);pSha=r.sha||''}catch(e){if(e.status===404)await ensureBranch();else throw e;pSha=''}}
+      const w=await ghWrite(DATAREPO,pPath(ME),data,pSha||null,'Latido de '+ME,PBR);
+      if(w.ok){pSha=w.sha;break}
+      if(w.status===401||w.status===403)break;if(w.status===404||w.status===422)await ensureBranch();pSha=null}}
+  catch(e){}pBusy=false}
+setInterval(()=>{if(document.visibilityState==='visible')beat(true)},PBEAT);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')beat()});
+async function presence(keys){const out={};
+  await Promise.all(keys.map(async k=>{try{const r=await ghRead(DATAREPO,pPath(k),null,PBR);if(r.data&&r.data.at)out[k]=r.data.at}catch(e){}}));return out}
+function ago(t){if(!t)return'sin conexiones todavía';const d=Date.now()-t;if(d<PONLINE)return'en línea';
+  const m=Math.round(d/60e3);if(m<60)return'hace '+m+' min';const h=Math.round(d/3600e3);
+  const dt=new Date(t),hm=dt.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  const day=x=>{const y=new Date(x);y.setHours(0,0,0,0);return+y},dd=Math.round((day(Date.now())-day(t))/864e5);
+  if(dd===0)return'hoy a las '+hm;if(dd===1)return'ayer a las '+hm;if(dd<7)return dt.toLocaleDateString('es-ES',{weekday:'long'})+' a las '+hm;
+  return dt.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' a las '+hm}
+function presHTML(t){const on=t&&Date.now()-t<PONLINE;
+  return`<span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)"><i style="width:9px;height:9px;border-radius:50%;flex:none;background:${on?'var(--vc)':'transparent'};box-shadow:inset 0 0 0 1.5px ${on?'var(--vc)':'var(--mut)'}"></i>${escH(ago(t))}</span>`}
+
 function status(msg,st){const u=document.getElementById('upd');if(!u)return;u.textContent=msg||'';u.hidden=!msg;u.dataset.st=st||''}
 
 /* ---------- Pantallas de acceso ---------- */
@@ -589,7 +619,7 @@ function begin(keep){
   try{const s=JSON.stringify({pat:PAT,me:ME,t:Date.now(),keep:!!keep});if(keep)localStorage.setItem(SESS,s);else{sessionStorage.setItem(SESS,s);localStorage.removeItem(SESS)}}catch(e){}
   document.body.classList.remove('locked');const g=document.getElementById('gate');if(g)g.remove();
   const sc=document.createElement('script');sc.textContent=document.getElementById('appjs').textContent;document.body.appendChild(sc);
-  setTimeout(flush,1500)}
+  setTimeout(flush,1500);setTimeout(()=>beat(true),2500)}
 function logout(){try{localStorage.removeItem(SESS);sessionStorage.removeItem(SESS)}catch(e){}location.reload()}
 
 /* ---------- Menú de cuenta y gestión de usuarios ---------- */
@@ -597,7 +627,7 @@ window.enAccount=async()=>{const A=window.enApp;if(!A)return;await loadUsers();c
   const list=Object.entries(USERS).sort((a,b)=>a[1].name.localeCompare(b[1].name,'es'));
   A.open(`<h2>${escH(ME)}</h2><p class="note">${admin?'Administrador':'Comercial'}</p>
   ${admin?`<h3 style="font-size:17px;margin:14px 0 6px">Usuarios</h3>
-   ${list.map(([k,u])=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><span>${escH(u.name)}${u.admin?' · admin':''}</span>${k!==norm(ME)?`<button class="chip danger" data-del="${escH(k)}">Quitar</button>`:''}</div>`).join('')}
+   ${list.map(([k,u])=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><span style="display:flex;flex-direction:column;gap:2px"><span>${escH(u.name)}${u.admin?' · admin':''}</span><span data-pres="${escH(k)}" style="min-height:18px"></span></span>${k!==norm(ME)?`<button class="chip danger" data-del="${escH(k)}">Quitar</button>`:''}</div>`).join('')}
    <form id="nu" style="margin-top:8px"><div class="g2"><div><label for="nu1">Nuevo usuario</label><input id="nu1" required maxlength="40"></div>
    <div><label for="nu2">Contraseña (mín. 10)</label><input id="nu2" required minlength="10" autocomplete="new-password"></div></div>
    <label class="chk"><input type="checkbox" id="nu3"> Administrador (puede crear y quitar usuarios)</label>
@@ -612,6 +642,8 @@ window.enAccount=async()=>{const A=window.enApp;if(!A)return;await loadUsers();c
   document.getElementById('cp').onsubmit=ev=>{ev.preventDefault();const p=v('cp1');if(p.length<10)return A.toast('Mínimo 10 caracteres');
     run(async()=>{const e={...me,name:ME,...await seal(ME,p,PAT)};await saveUsers(x=>({...x,[norm(ME)]:e}),'Cambio de contraseña de '+ME)},'Contraseña cambiada')};
   if(!admin)return;
+  beat();presence(list.map(([k])=>k)).then(P=>{P[norm(ME)]=Math.max(P[norm(ME)]||0,Date.now());
+    document.querySelectorAll('[data-pres]').forEach(el=>el.innerHTML=presHTML(P[el.dataset.pres]))});
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro?';return}
     const k=b.dataset.del;run(()=>saveUsers(x=>{delete x[k];return x},'Baja de '+k),'Usuario quitado')});
   document.getElementById('nu').onsubmit=ev=>{ev.preventDefault();const u=v('nu1').trim(),p=v('nu2');
